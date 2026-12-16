@@ -25,7 +25,7 @@ An enhanced version of Mi-Freeform for Android.
 4. Grant the required permissions.
 5. Enable the floating window service.
 
-**Tip:** Hold the L-shaped handle at the bottom right and drag inward to shrink the window or outward to enlarge it.
+**Tip:** Drag either purple grip to resize a window, or tap it to switch between compact and large sizes.
 
 Under **Settings → Resize grip**, adjust idle and held opacity, resize sensitivity, fading and vibration.
 
