@@ -8,7 +8,7 @@ Open **Actions → Build Android APK**, select a successful run and download **M
 
 To build locally, install JDK 11, Android SDK 31 and Build Tools 30.0.3, then run `./gradlew :app:assembleDebug`.
 
-[Integration guide](open_api.md) · [Release notes](app/update.md)
+[Integration guide](open_api.md) | [Release notes](app/update.md)
 
 ## Library
 [AppIconLoader](https://github.com/zhanghai/AppIconLoader)
