@@ -278,7 +278,7 @@ class FreeformView(
         binding.bottomBar.leftView.setOnTouchListener(this)
         binding.bottomBar.middleView.setOnTouchListener(this)
         binding.bottomBar.rightView.setOnTouchListener(this)
-        enableHandles()
+        enableResizeHandle()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             binding.textureView.setOnTouchListener(touchListener)
@@ -835,9 +835,7 @@ class FreeformView(
         binding.freeformRoot.layoutParams = layoutParams
 
 
-        binding.leftScale.visibility = View.INVISIBLE
         binding.rightScale.visibility = View.INVISIBLE
-        binding.leftScale.setOnTouchListener(null)
         binding.rightScale.setOnTouchListener(null)
 
         binding.textureView.setOnTouchListener { _, event ->
@@ -854,7 +852,7 @@ class FreeformView(
                 } else {
                     binding.textureView.setOnTouchListener(touchListenerPreQ)
                 }
-                enableHandles()
+                enableResizeHandle()
 
                 if (virtualDisplayRotation == VIRTUAL_DISPLAY_ROTATION_PORTRAIT) {
                     windowLayoutParams.apply {
@@ -1202,11 +1200,9 @@ class FreeformView(
         }
     }
 
-    private fun enableHandles() {
-        for (handle in listOf(binding.leftScale, binding.rightScale)) {
-            handle.visibility = View.VISIBLE
-            handle.setOnTouchListener(resizeGesture)
-        }
+    private fun enableResizeHandle() {
+        binding.rightScale.visibility = View.VISIBLE
+        binding.rightScale.setOnTouchListener(resizeGesture)
     }
 
     // Window dimensions are stored in portrait coordinates even when the app rotates.
@@ -1215,6 +1211,8 @@ class FreeformView(
         private var startY = 0f
         private var initialWidth = 0
         private var initialHeight = 0
+        private var originX = 0
+        private var originY = 0
         private var dragging = false
         private val slop by lazy { android.view.ViewConfiguration.get(context).scaledTouchSlop }
 
@@ -1231,12 +1229,14 @@ class FreeformView(
                 startY = event.rawY
                 initialWidth = freeformWidth
                 initialHeight = freeformHeight
+                originX = windowLayoutParams.x
+                originY = windowLayoutParams.y
                 dragging = false
                 v.isPressed = true
                 return true
             }
             if (touchId != v.id) return false
-            val dx = (event.rawX - startX) * if (v.id == R.id.leftScale) -1 else 1
+            val dx = event.rawX - startX
             val dy = event.rawY - startY
             val portrait = virtualDisplayRotation == VIRTUAL_DISPLAY_ROTATION_PORTRAIT
             val res = context.resources
@@ -1251,6 +1251,11 @@ class FreeformView(
                     dragging = true
                     val size = WindowSize.resize(initialWidth, initialHeight, maxW, maxH,
                         if (portrait) dx else dy, if (portrait) dy else dx, config.autoScale)
+                    // Overlay offsets are center-based. Keep the top-left corner stationary.
+                    val dw = size.width - initialWidth
+                    val dh = size.height - initialHeight
+                    windowLayoutParams.x = originX + (if (portrait) dw else dh) / 2
+                    windowLayoutParams.y = originY + (if (portrait) dh else dw) / 2
                     freeformWidth = size.width
                     freeformHeight = size.height
                     notifyWindowScale()
@@ -1261,13 +1266,10 @@ class FreeformView(
                     if (event.actionMasked == MotionEvent.ACTION_CANCEL) {
                         freeformWidth = initialWidth
                         freeformHeight = initialHeight
-                    } else if (!dragging) {
-                        // Tap a grip to switch between compact and large presets.
-                        val ratio = config.widthHeightRatio.toFloat()
-                        val limit = min(maxH.toFloat(), maxW / ratio)
-                        freeformHeight = (limit * if (initialHeight >= limit * .75f) .55f else .95f).roundToInt().coerceAtLeast(1)
-                        freeformWidth = (freeformHeight * ratio).roundToInt().coerceAtLeast(1)
+                        windowLayoutParams.x = originX
+                        windowLayoutParams.y = originY
                     }
+                    if (!dragging) return true
                     if (config.autoScale && event.actionMasked == MotionEvent.ACTION_UP) {
                         minFreeformScreenSize = (maxFreeformScreenSize.toFloat() * freeformWidth / freeformHeight).roundToInt().coerceAtLeast(1)
                         freeformScreenWidth = if (portrait) minFreeformScreenSize else maxFreeformScreenSize
