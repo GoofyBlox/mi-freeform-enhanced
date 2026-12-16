@@ -119,7 +119,7 @@ class FreeformView(
     private val touchListenerPreQ = TouchListenerPreQ()
 
 
-    private val scaleTouchListenerAuto = ScaleTouchListenerAuto()
+    private val resizeGesture = ResizeGesture()
 
 
     private var realScreenWidth = 0
@@ -138,8 +138,6 @@ class FreeformView(
     private var minFreeformScreenSize = 0
 
 
-    private var scaleX: Float = 1f
-    private var scaleY: Float = 1f
 
     private val leftGestureDetector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onSingleTapUp(e: MotionEvent): Boolean {
@@ -260,12 +258,9 @@ class FreeformView(
             rememberHeight = min(max(MIN_HEIGHT, rememberHeight), config.maxHeight)
             freeformHeight = rememberHeight
             freeformWidth = (freeformHeight * config.widthHeightRatio).roundToInt()
-            scaleX = freeformHeight / maxFreeformScreenSize.toFloat()
         }
 
 
-        scaleX = freeformHeight / maxFreeformScreenSize.toFloat()
-        scaleY = scaleX
 
         config.useSuiRefuseToFullScreen = viewModel.getBooleanSp("use_sui_refuse_to_fullscreen", false)
         config.changeDpi = viewModel.getBooleanSp("change_dpi", false)
@@ -283,13 +278,7 @@ class FreeformView(
         binding.bottomBar.leftView.setOnTouchListener(this)
         binding.bottomBar.middleView.setOnTouchListener(this)
         binding.bottomBar.rightView.setOnTouchListener(this)
-        if (config.autoScale) {
-            binding.leftScale.setOnTouchListener(scaleTouchListenerAuto)
-            binding.rightScale.setOnTouchListener(scaleTouchListenerAuto)
-        } else {
-            binding.leftScale.setOnTouchListener(this)
-            binding.rightScale.setOnTouchListener(this)
-        }
+        enableHandles()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             binding.textureView.setOnTouchListener(touchListener)
@@ -536,8 +525,6 @@ class FreeformView(
                 if (freeformHeight > realScreenWidth) {
                     freeformHeight = realScreenWidth
                     freeformWidth = (freeformHeight * config.widthHeightRatio).roundToInt()
-                    scaleX = freeformHeight / maxFreeformScreenSize.toFloat()
-                    scaleY = scaleX
                 }
             }
         }
@@ -572,8 +559,6 @@ class FreeformView(
             freeformScreenWidth = (freeformScreenHeight * config.widthHeightRatio).roundToInt()
             maxFreeformScreenSize = freeformScreenHeight
             minFreeformScreenSize = freeformScreenWidth
-            scaleX = freeformHeight / maxFreeformScreenSize.toFloat()
-            scaleY = scaleX
 
 
             val tempFreeformScreenHeight = freeformScreenHeight
@@ -612,8 +597,6 @@ class FreeformView(
     }
 
     private fun updateWindowSize(orientationChanged: Boolean) {
-        scaleX = freeformHeight / maxFreeformScreenSize.toFloat()
-        scaleY = freeformWidth / minFreeformScreenSize.toFloat()
         if (virtualDisplayRotation == VIRTUAL_DISPLAY_ROTATION_PORTRAIT) {
             windowLayoutParams.apply {
                 width = freeformWidth + 2 * context.resources.getDimension(R.dimen.scale_view_size).toInt()
@@ -689,8 +672,10 @@ class FreeformView(
     private fun notifyWindowScale() {
         binding.root.scaleX = 1f
         binding.root.scaleY = 1f
-        scaleX = freeformHeight / maxFreeformScreenSize.toFloat()
-        scaleY = freeformWidth / minFreeformScreenSize.toFloat()
+        val xLimit = ((realScreenWidth - if (virtualDisplayRotation == VIRTUAL_DISPLAY_ROTATION_PORTRAIT) freeformWidth else freeformHeight) / 2 - context.resources.getDimensionPixelSize(R.dimen.scale_view_size)).coerceAtLeast(0)
+        val yLimit = ((realScreenHeight - if (virtualDisplayRotation == VIRTUAL_DISPLAY_ROTATION_PORTRAIT) freeformHeight else freeformWidth) / 2 - context.resources.getDimensionPixelSize(R.dimen.bottom_bar_height)).coerceAtLeast(0)
+        windowLayoutParams.x = windowLayoutParams.x.coerceIn(-xLimit, xLimit)
+        windowLayoutParams.y = windowLayoutParams.y.coerceIn(-yLimit, yLimit)
         updateWindowSize(false)
     }
 
@@ -712,6 +697,12 @@ class FreeformView(
             }
             MotionEvent.ACTION_MOVE -> {
                 handleMoveEvent(v, event)
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                touchId = -1
+                middleGestureDetector.onTouchEvent(event)
+                leftGestureDetector.onTouchEvent(event)
+                rightGestureDetector.onTouchEvent(event)
             }
             MotionEvent.ACTION_UP -> {
                 handleUpEvent(v, event)
@@ -738,9 +729,7 @@ class FreeformView(
                 if (touchId == R.id.rightView) rightGestureDetector.onTouchEvent(event)
             }
 
-            R.id.leftScale, R.id.rightScale -> {
-                beforeScaleHeight = freeformHeight
-            }
+
         }
     }
 
@@ -766,24 +755,7 @@ class FreeformView(
                     middleGestureDetector.onTouchEvent(event)
                 }
             }
-            R.id.leftScale -> {
-                if (touchId == R.id.leftScale) {
-                    val dx = event.rawX - lastX
-                    val dy = event.rawY - lastY
-                    handleScaleLeft(dx, dy)
-                    lastX = event.rawX
-                    lastY = event.rawY
-                }
-            }
-            R.id.rightScale -> {
-                if (touchId == R.id.rightScale) {
-                    val dx = event.rawX - lastX
-                    val dy = event.rawY - lastY
-                    handleScaleRight(dx, dy)
-                    lastX = event.rawX
-                    lastY = event.rawY
-                }
-            }
+
         }
     }
 
@@ -800,110 +772,12 @@ class FreeformView(
             R.id.rightView -> {
                 if (touchId == R.id.rightView) rightGestureDetector.onTouchEvent(event)
             }
-            R.id.leftScale, R.id.rightScale -> {
-                notifyWindowScale()
-            }
+
         }
         touchId = -1
     }
 
 
-    private var mScale = 1f
-    private var beforeScaleHeight = freeformHeight
-
-    /**
-     */
-    private fun handleScaleLeft(dx: Float, dy: Float) {
-
-        if (dx > 0 && dy < 0) {
-            val tempHeight = freeformHeight + dy
-            val tempWidth = freeformWidth - dx
-
-            if (tempHeight > MIN_HEIGHT && tempHeight <= config.maxHeight && tempWidth > MIN_WIDTH && tempWidth < realScreenWidth) {
-
-                val maxMove = max(abs(dx), abs(dy)).roundToInt()
-                freeformHeight -= maxMove
-                freeformWidth = (freeformHeight * config.widthHeightRatio).roundToInt()
-
-                if (freeformHeight > beforeScaleHeight) {
-                    beforeScaleHeight = freeformHeight
-                    notifyWindowScale()
-                } else {
-                    mScale = freeformHeight / beforeScaleHeight.toFloat()
-                    binding.root.scaleX = mScale
-                    binding.root.scaleY = mScale
-                }
-            }
-        }
-
-        else if (dx < 0 && dy > 0) {
-            val tempHeight = freeformHeight + dy
-            val tempWidth = freeformWidth - dx
-
-            if (tempHeight > MIN_HEIGHT && tempHeight <= config.maxHeight && tempWidth > MIN_WIDTH && tempWidth < realScreenWidth) {
-                val maxMove = max(abs(dx), abs(dy)).roundToInt()
-                freeformHeight += maxMove
-                freeformWidth = (freeformHeight * config.widthHeightRatio).roundToInt()
-
-                if (freeformHeight > beforeScaleHeight) {
-                    beforeScaleHeight = freeformHeight
-                    notifyWindowScale()
-                } else {
-                    mScale = freeformHeight / beforeScaleHeight.toFloat()
-                    binding.root.scaleX = mScale
-                    binding.root.scaleY = mScale
-                }
-            }
-        }
-    }
-
-    /**
-     */
-    private fun handleScaleRight(dx: Float, dy: Float) {
-
-        if (dx < 0 && dy < 0) {
-            val tempHeight = freeformHeight + dy
-            val tempWidth = freeformWidth + dx
-
-            if (tempHeight > MIN_HEIGHT && tempHeight <= config.maxHeight && tempWidth > MIN_WIDTH && tempWidth < realScreenWidth) {
-                val maxMove = max(abs(dx), abs(dy)).roundToInt()
-                freeformHeight -= maxMove
-                freeformWidth = (freeformHeight * config.widthHeightRatio).roundToInt()
-
-                if (freeformHeight > beforeScaleHeight) {
-                    beforeScaleHeight = freeformHeight
-                    notifyWindowScale()
-                } else {
-                    mScale = freeformHeight / beforeScaleHeight.toFloat()
-                    binding.root.scaleX = mScale
-                    binding.root.scaleY = mScale
-                }
-            }
-        }
-
-        else if (dx > 0 && dy > 0) {
-            val tempHeight = freeformHeight + dy
-            val tempWidth = freeformWidth + dx
-
-            if (tempHeight > MIN_HEIGHT && tempHeight <= config.maxHeight && tempWidth > MIN_WIDTH && tempWidth < realScreenWidth) {
-                val maxMove = max(abs(dx), abs(dy)).roundToInt()
-                freeformHeight += maxMove
-                freeformWidth = (freeformHeight * config.widthHeightRatio).roundToInt()
-
-                if (freeformHeight > beforeScaleHeight) {
-                    beforeScaleHeight = freeformHeight
-                    notifyWindowScale()
-                } else {
-                    mScale = freeformHeight / beforeScaleHeight.toFloat()
-                    binding.root.scaleX = mScale
-                    binding.root.scaleY = mScale
-                }
-            }
-        }
-    }
-
-    /**
-     */
     private fun handleMove(dx: Float, dy: Float) {
         windowManager.updateViewLayout(binding.root, windowLayoutParams.apply {
             x = (x + dx).roundToInt()
@@ -950,6 +824,7 @@ class FreeformView(
      */
     @SuppressLint("ClickableViewAccessibility")
     private fun toHangUp() {
+        touchId = -1
 
         binding.bottomBar.root.visibility = View.GONE
 
@@ -960,6 +835,8 @@ class FreeformView(
         binding.freeformRoot.layoutParams = layoutParams
 
 
+        binding.leftScale.visibility = View.INVISIBLE
+        binding.rightScale.visibility = View.INVISIBLE
         binding.leftScale.setOnTouchListener(null)
         binding.rightScale.setOnTouchListener(null)
 
@@ -977,13 +854,7 @@ class FreeformView(
                 } else {
                     binding.textureView.setOnTouchListener(touchListenerPreQ)
                 }
-                if (config.autoScale) {
-                    binding.leftScale.setOnTouchListener(scaleTouchListenerAuto)
-                    binding.rightScale.setOnTouchListener(scaleTouchListenerAuto)
-                } else {
-                    binding.leftScale.setOnTouchListener(this)
-                    binding.rightScale.setOnTouchListener(this)
-                }
+                enableHandles()
 
                 if (virtualDisplayRotation == VIRTUAL_DISPLAY_ROTATION_PORTRAIT) {
                     windowLayoutParams.apply {
@@ -1170,7 +1041,7 @@ class FreeformView(
                         moveToFirst()
                     }
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     touchId = -1
                 }
             }
@@ -1189,8 +1060,8 @@ class FreeformView(
                 event.getPointerProperties(i, pointerProperty)
                 pointerCoords[i] = oldCoords
                 pointerCoords[i]!!.apply {
-                    x = oldCoords.x / scaleX
-                    y = oldCoords.y / scaleY
+                    x = oldCoords.x * freeformScreenWidth / binding.textureView.width.coerceAtLeast(1)
+                    y = oldCoords.y * freeformScreenHeight / binding.textureView.height.coerceAtLeast(1)
                 }
                 pointerProperties[i] = pointerProperty
             }
@@ -1230,7 +1101,7 @@ class FreeformView(
                         moveToFirst()
                     }
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     touchId = -1
                     //handleTouch2(event)
                 }
@@ -1250,8 +1121,8 @@ class FreeformView(
                 event.getPointerProperties(i, pointerProperty)
                 pointerCoords[i] = oldCoords
                 pointerCoords[i]!!.apply {
-                    x = oldCoords.x / scaleX
-                    y = oldCoords.y / scaleY
+                    x = oldCoords.x * freeformScreenWidth / binding.textureView.width.coerceAtLeast(1)
+                    y = oldCoords.y * freeformScreenHeight / binding.textureView.height.coerceAtLeast(1)
                 }
                 pointerProperties[i] = pointerProperty
             }
@@ -1331,83 +1202,90 @@ class FreeformView(
         }
     }
 
-    /**
-     */
-    private inner class ScaleTouchListenerAuto : View.OnTouchListener {
+    private fun enableHandles() {
+        for (handle in listOf(binding.leftScale, binding.rightScale)) {
+            handle.visibility = View.VISIBLE
+            handle.setOnTouchListener(resizeGesture)
+        }
+    }
 
-        private var lastX = 0f
-        private var lastY = 0f
+    // Window dimensions are stored in portrait coordinates even when the app rotates.
+    private inner class ResizeGesture : View.OnTouchListener {
+        private var startX = 0f
+        private var startY = 0f
+        private var initialWidth = 0
+        private var initialHeight = 0
+        private var dragging = false
+        private val slop by lazy { android.view.ViewConfiguration.get(context).scaledTouchSlop }
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouch(v: View, event: MotionEvent): Boolean {
-            when(event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    if (FreeformHelper.isShowingFirst(this@FreeformView)) {
-                        lastX = event.rawX
-                        lastY = event.rawY
-                        if (touchId == -1) touchId = v.id
-                    } else {
-
-                        moveToFirst()
-                    }
-
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                if (touchId != -1 || isHangUp) return false
+                if (!FreeformHelper.isShowingFirst(this@FreeformView)) {
+                    moveToFirst()
+                    return false
                 }
+                touchId = v.id
+                startX = event.rawX
+                startY = event.rawY
+                initialWidth = freeformWidth
+                initialHeight = freeformHeight
+                dragging = false
+                v.isPressed = true
+                return true
+            }
+            if (touchId != v.id) return false
+            val dx = (event.rawX - startX) * if (v.id == R.id.leftScale) -1 else 1
+            val dy = event.rawY - startY
+            val portrait = virtualDisplayRotation == VIRTUAL_DISPLAY_ROTATION_PORTRAIT
+            val res = context.resources
+            val availableX = realScreenWidth - 2 * res.getDimensionPixelSize(R.dimen.scale_view_size)
+            val availableY = realScreenHeight - res.getDimensionPixelSize(R.dimen.bottom_bar_height) -
+                res.getDimensionPixelSize(R.dimen.freeform_shadow_height)
+            val maxW = (if (portrait) availableX else availableY).coerceAtLeast(1)
+            val maxH = (if (portrait) availableY else availableX).coerceAtLeast(1)
+            when (event.actionMasked) {
                 MotionEvent.ACTION_MOVE -> {
-                    val dx = event.rawX - lastX
-                    val dy = event.rawY - lastY
-                    when(v.id) {
-                        R.id.leftScale -> handleScaleLeft(dx, dy)
-                        R.id.rightScale -> handleScaleRight(dx, dy)
-                    }
-                    lastX = event.rawX
-                    lastY = event.rawY
+                    if (!dragging && max(abs(dx), abs(dy)) < slop) return true
+                    dragging = true
+                    val size = WindowSize.resize(initialWidth, initialHeight, maxW, maxH,
+                        if (portrait) dx else dy, if (portrait) dy else dx, config.autoScale)
+                    freeformWidth = size.width
+                    freeformHeight = size.height
+                    notifyWindowScale()
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP -> {
+                    v.isPressed = false
                     touchId = -1
-
-                    freeformScreenWidth = (freeformScreenHeight * (freeformWidth / freeformHeight.toFloat())).roundToInt()
-                    minFreeformScreenSize = freeformScreenWidth
-                    scaleY = freeformWidth / minFreeformScreenSize.toFloat()
-                    resizeVirtualDisplay()
-
-                    binding.textureView.surfaceTextureListener?.onSurfaceTextureSizeChanged(binding.textureView.surfaceTexture!!, freeformScreenWidth, freeformScreenHeight)
+                    if (event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                        freeformWidth = initialWidth
+                        freeformHeight = initialHeight
+                    } else if (!dragging) {
+                        // Tap a grip to switch between compact and large presets.
+                        val ratio = config.widthHeightRatio.toFloat()
+                        val limit = min(maxH.toFloat(), maxW / ratio)
+                        freeformHeight = (limit * if (initialHeight >= limit * .75f) .55f else .95f).roundToInt().coerceAtLeast(1)
+                        freeformWidth = (freeformHeight * ratio).roundToInt().coerceAtLeast(1)
+                    }
+                    if (config.autoScale && event.actionMasked == MotionEvent.ACTION_UP) {
+                        minFreeformScreenSize = (maxFreeformScreenSize.toFloat() * freeformWidth / freeformHeight).roundToInt().coerceAtLeast(1)
+                        freeformScreenWidth = if (portrait) minFreeformScreenSize else maxFreeformScreenSize
+                        freeformScreenHeight = if (portrait) maxFreeformScreenSize else minFreeformScreenSize
+                        resizeVirtualDisplay()
+                        binding.textureView.surfaceTexture?.setDefaultBufferSize(freeformScreenWidth, freeformScreenHeight)
+                    }
+                    notifyWindowScale()
                 }
             }
-
             return true
         }
-
-        private fun handleScaleLeft(dx: Float, dy: Float) {
-            val tempHeight = freeformHeight + dy
-            val tempWidth = freeformWidth - dx
-
-            if (tempHeight > MIN_HEIGHT && tempHeight <= config.maxHeight && tempWidth > MIN_WIDTH && tempWidth < realScreenWidth) {
-                freeformHeight = tempHeight.roundToInt()
-                freeformWidth = tempWidth.roundToInt()
-
-                notifyWindowScale()
-            }
-        }
-
-        /**
-         */
-        private fun handleScaleRight(dx: Float, dy: Float) {
-            val tempHeight = freeformHeight + dy
-            val tempWidth = freeformWidth + dx
-
-            if (tempHeight > MIN_HEIGHT && tempHeight <= config.maxHeight && tempWidth > MIN_WIDTH && tempWidth < realScreenWidth) {
-                freeformHeight = tempHeight.roundToInt()
-                freeformWidth = tempWidth.roundToInt()
-
-                notifyWindowScale()
-            }
-        }
     }
+
 
     companion object {
         private const val TAG = "FreeformView"
 
-        private const val MIN_WIDTH = 400
         private const val MIN_HEIGHT = 600
 
         private const val HANGUP_HEIGHT = 500

@@ -63,7 +63,7 @@
     <string name="switch_hide_recent">Hide from recent tasks</string>
     <string name="switch_hide_recent_summary">Hide from multitasking in Mi-Freeform. Cross out the Mi-Freeform and then re-enter to take effect</string>
     <string name="preference_reset_overlay_setting">Reset overlay position and size</string>
-    <string name="preference_reset_overlay_setting_summary">Reset the position and size of the recorded freeform and sidebar. It can be used for the problems that the above two run out of the screen and cannot be controlled or the record freeform size not normal</string>
+    <string name="preference_reset_overlay_setting_summary">Restore the default window and sidebar layout if the controls move off screen.</string>
     <string name="compatible_title">Compatibility mode startup freeform (experimental)</string>
     <string name="compatible_summary">Use compatibility mode to start the freeform, this mode can solve the problem of abnormal interface size such as software notification in the freeform and full screen. Compatibility mode widget interface scaling is supported in the next version.</string>
     <string name="category_freeform">freeform settings</string>
@@ -104,7 +104,7 @@
     <string name="guide_close">Awesome! Want to close the freeform? Click on the indicated button</string>
     <string name="guide_to_full">Really not bad! So if the freeform is full-screened? Try pressing and holding the button</string>
     <string name="guide_to_back_stage">Clever! Don\'t want to terminate the freeform program, and don\'t want it to be displayed on the screen? Try to hang in the background and long press the right button to achieve</string>
-    <string name="guide_scale">Incredible! Programs suspended in the background will be displayed at the top of the freeform application selection interface, click to resume. The last item, if you zoom the freeform, try dragging the highlighted part of the lower corner of the freeform</string>
+    <string name="guide_scale">Resume background apps from the top of the app picker. To resize a window, drag either lower grip. Tap a grip to switch between compact and large sizes.</string>
     <string name="guide_success">Congratulations, you have understood the basic operation of the Mi-Freeform. Now, you can close the demo window by clicking the close button</string>
     <string name="no_step_done">Please complete all instructions</string>
     <string name="have_done">Done</string>
@@ -158,11 +158,11 @@
     <string name="freeform_dpi_dialog_title">Enter scale value</string>
     <string name="to_default">To default</string>
     <string name="recent_label">Running Freeform</string>
-    <string name="auto_scale_title">Auto Scale Freeform(Test)</string>
-    <string name="auto_scale_summary">Freeform can be zoomed in according to the free ratio</string>
+    <string name="auto_scale_title">Independent width and height</string>
+    <string name="auto_scale_summary">Drag a side grip to change the window shape. Turn off if an app restarts or draws incorrectly. Reopen the window to apply.</string>
     <string name="floating_alpha_title">Sidebar Transparency</string>
     <string name="recent_open_by_freeform">Open by Mi-Freeform</string>
-    <string name="edition">GOOFYZ  /  REMASTERED  3.0</string>
+    <string name="edition">GOOFYZ  /  REMASTERED  3.1</string>
     <string name="dashboard">Window controls</string>
     <string name="appearance_title">Appearance</string>
     <string name="theme_title">App theme</string>
@@ -170,4 +170,5 @@
     <string name="opacity_title">New window opacity (%)</string>
     <string-array name="theme_options"><item>Follow system</item><item>Light</item><item>Dark</item></string-array>
     <string-array name="theme_keys"><item>system</item><item>light</item><item>dark</item></string-array>
+    <string name="resize_help">Drag to resize or tap for compact and large sizes</string>
 </resources>

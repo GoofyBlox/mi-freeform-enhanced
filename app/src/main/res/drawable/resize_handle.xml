@@ -1,0 +1,2 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/resize_grip"
+    android:insetLeft="11dp" android:insetRight="11dp" android:insetTop="10dp" android:insetBottom="10dp" />

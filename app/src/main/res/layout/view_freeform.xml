@@ -71,6 +71,8 @@
         android:id="@+id/leftScale"
         android:layout_width="@dimen/scale_view_size"
         android:layout_height="64dp"
+        android:background="@drawable/resize_handle"
+        android:contentDescription="@string/resize_help"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
@@ -78,6 +80,8 @@
         android:id="@+id/rightScale"
         android:layout_width="@dimen/scale_view_size"
         android:layout_height="64dp"
+        android:background="@drawable/resize_handle"
+        android:contentDescription="@string/resize_help"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
