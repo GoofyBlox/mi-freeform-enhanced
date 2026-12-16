@@ -1,38 +1,46 @@
-Mi-FreeForm Enhanced
+# Mi-FreeForm Enhanced
 
 An enhanced version of Mi-Freeform for Android.
 
-Features
+## Features
 
-- Floating windows
+- Open apps in floating windows
 - Move and resize windows
 - Minimize and restore apps
-- Custom window appearance
-- Light and Dark themes
-- Shizuku support
+- Customize window opacity and corner radius
+- Choose light, dark, or system themes
+- Use Shizuku or Sui
 
-Requirements
+## Requirements
 
-- Android 8.1+
+- Android 8.1 or later (Android 10 or later recommended)
 - Shizuku or Sui
-- Overlay permission
+- Permission to display over other apps
 
-Installation
+## Installation
 
-1. Download the latest APK.
-2. Install the application.
-3. Start Shizuku.
+1. Download the latest signed APK from [Releases](https://github.com/GoofyBlox/mi-freeform-enhanced/releases).
+2. Install Mi-FreeForm Enhanced.
+3. Start Shizuku or Sui.
 4. Grant the required permissions.
 5. Enable the floating window service.
 
-Build
+**Tip:** Drag either purple grip to resize a window, or tap it to switch between compact and large sizes.
 
+## Build
+
+With JDK 11, Android SDK 32, and Build Tools 30.0.3 installed, run:
+
+```sh
 ./gradlew assembleDebug
+```
 
-Credits
+The APK is saved to `app/build/outputs/apk/debug/app-debug.apk`.
 
-Based on "Mi-Freeform" (https://github.com/sunshine0523/Mi-Freeform).
+## Credits
 
-License
+Based on [Mi-Freeform](https://github.com/sunshine0523/Mi-Freeform) by sunshine0523.
 
-GPL-3.0-or-later
+## License
+
+[GPL-3.0-or-later](LICENSE)
