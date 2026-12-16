@@ -1,12 +1,12 @@
 # Mi-FreeForm Enhanced
 
-English edition of [file-mi-freeform](https://github.com/GoofyBlox/file-mi-freeform), based on Mi-FreeForm by sunshine0523. Open apps in floating windows from the sidebar, notifications or a Quick Settings tile. Requires Android 10 or newer and Shizuku or Sui.
+English edition of [Mi-Freeform v2.5.18](https://github.com/sunshine0523/Mi-Freeform/tree/v2.5.18), based on Mi-FreeForm by sunshine0523. Open apps in floating windows from the sidebar, notifications or a Quick Settings tile. Requires Android 8.1 or newer and Shizuku or Sui.
 
 ## Build and download
 
 Open **Actions → Build Android APK**, select a successful run and download **Mi-FreeForm-Enhanced-debug** from Artifacts. Extract the ZIP to find the debug APK.
 
-To build locally, install JDK 11, Android SDK 31 and Build Tools 30.0.3, then run `./gradlew :app:assembleDebug`.
+To build locally, install JDK 11, Android SDK 32 and Build Tools 30.0.3, then run `./gradlew :app:assembleDebug`.
 
 [Integration guide](open_api.md) | [Release notes](app/update.md)
 

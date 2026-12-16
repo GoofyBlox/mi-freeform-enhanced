@@ -2,51 +2,36 @@ package com.sunshine.freeform.service
 
 import android.annotation.SuppressLint
 import android.os.SystemClock
-import android.util.Log
 import android.view.*
 import com.sunshine.freeform.IControlService
 
 import com.sunshine.freeform.bean.MotionEventBean
-import com.sunshine.freeform.callback.IOnRotationChangedListener
-import com.sunshine.freeform.systemapi.DisplayManager
 import com.sunshine.freeform.systemapi.InputManager
 import com.sunshine.freeform.systemapi.ServiceManager
 import com.sunshine.freeform.utils.ShellUtils
+import rikka.shizuku.ShizukuBinderWrapper
+import rikka.shizuku.SystemServiceHelper
 
 /**
  * @author sunshine
  * @date 2021/3/17
  */
-class ControlService : IControlService.Stub() {
 
+class ControlService : IControlService.Stub() {
     private var inputManager: InputManager? = null
-    private var windowManager: com.sunshine.freeform.systemapi.WindowManager? = null
-    private var displayManager: DisplayManager? = null
 
     /**
      */
     @SuppressLint("PrivateApi")
     override fun init(): Boolean {
         val serviceManager = ServiceManager()
-        inputManager = serviceManager.inputManager
-        windowManager = serviceManager.windowManager
-        displayManager = serviceManager.displayManager
+        inputManager = serviceManager.getInputManager()
 
-        return inputManager != null && windowManager != null
+        return inputManager != null
     }
 
-    override fun initRotationWatcher(callback: IOnRotationChangedListener): Boolean {
-        if (windowManager == null) return false
-        windowManager!!.registerRotationWatcher(object : IRotationWatcher.Stub() {
-            override fun onRotationChanged(rotation: Int) {
-                callback.onRotationChanged(rotation)
-            }
-        })
-        return true
-    }
-
-    override fun execShell(command: String?): Boolean {
-        return ShellUtils.execCommand(command, false).result == 0
+    override fun execShell(command: String, useRoot: Boolean): Boolean {
+        return ShellUtils.execCommand(command, useRoot).result == 0
     }
 
     /**
@@ -87,10 +72,7 @@ class ControlService : IControlService.Stub() {
             0
         )
 
-        try {
-            InputManager.setDisplayId(motionEvent, motionEventBean.displayId)
-            inputManager!!.injectInputEvent(motionEvent, 0)
-        } catch (e: Exception) {}
+        inputManager!!.injectInputEvent(motionEvent, motionEventBean.displayId)
 
         motionEvent.recycle()
     }
@@ -98,22 +80,22 @@ class ControlService : IControlService.Stub() {
     /**
      */
     override fun moveStack(displayId: Int): Boolean {
-        val stackId: String = ShellUtils.execCommand(
-            "am stack list | grep displayId=$displayId",
-            true
-        ).successMsg.split(" ".toRegex()).toTypedArray()[1].replace("id=", "")
+        return try {
+            val stackId: String = ShellUtils.execCommand(
+                "am stack list | grep displayId=$displayId",
+                false
+            ).successMsg!!.split(" ".toRegex()).toTypedArray()[1].replace("id=", "")
 
-        val result = ShellUtils.execCommand(
-            "am display move-stack $stackId 0",
-            true
-        ).result
+            val result = ShellUtils.execCommand(
+                "am display move-stack $stackId 0",
+                false
+            ).result
 
-        return result == 0
-    }
+            result == 0
+        } catch (e: Exception) {
+            false
+        }
 
-    override fun getRotation(): Int {
-        if (windowManager == null) return -1
-        return windowManager!!.rotation
     }
 
     /**
@@ -135,15 +117,13 @@ class ControlService : IControlService.Stub() {
         )
 
         try {
-            InputManager.setDisplayId(down, displayId)
             KeyEvent::class.java.getMethod("setSource", Int::class.javaPrimitiveType)
                 .invoke(down, InputDevice.SOURCE_KEYBOARD)
-            inputManager!!.injectInputEvent(down, 0)
+            inputManager!!.injectInputEvent(down, displayId)
 
-            InputManager.setDisplayId(up, displayId)
             KeyEvent::class.java.getMethod("setSource", Int::class.javaPrimitiveType)
                 .invoke(up, InputDevice.SOURCE_KEYBOARD)
-            inputManager!!.injectInputEvent(up, 0)
+            inputManager!!.injectInputEvent(up, displayId)
         } catch (e: Exception) {
 
         }

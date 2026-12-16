@@ -2,288 +2,337 @@ package com.sunshine.freeform.hook
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.SurfaceTexture
+import android.content.pm.ActivityInfo
 import android.hardware.display.DisplayManager
-import android.os.Handler
-import android.view.*
-import com.sunshine.freeform.hook.service.MiFreeFormService
-import com.sunshine.freeform.hook.utils.InputEventHookUtils
-import com.sunshine.freeform.hook.utils.ShellHookUtils
-import com.sunshine.freeform.hook.view.FreeFormHookWindow
+import android.os.Binder
+import android.os.Build
+import android.util.Log
+import android.view.Display
+import android.view.InputEvent
+import com.sunshine.freeform.hook.utils.XLog
 import de.robv.android.xposed.*
-import de.robv.android.xposed.IXposedHookZygoteInit.StartupParam
-import java.lang.reflect.Constructor
+import de.robv.android.xposed.callbacks.XC_LoadPackage
 
+class HookFramework : IXposedHookLoadPackage, IXposedHookZygoteInit {
 
-class HookFramework : IXposedHookZygoteInit {
-
-    @SuppressLint("PrivateApi")
-    override fun initZygote(startupParam: StartupParam?) {
-        val activityThread =
-            Class.forName("android.app.ActivityThread")
-        XposedBridge.hookAllMethods(activityThread, "systemMain", object : XC_MethodHook() {
-            override fun afterHookedMethod(param: MethodHookParam) {
-                addMiFreeFormService()
-                hookDMS()
-            }
-        })
-
-    }
-
-    private fun addMiFreeFormService() {
-        val classLoader = Thread.currentThread().contextClassLoader
-        val ams = XposedHelpers.findClass("com.android.server.am.ActivityManagerService", classLoader)
-        XposedBridge.hookAllConstructors(
-            ams,
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam?) {
-                    val service =
-                        MiFreeFormService()
-                    val sm = XposedHelpers.findClass("android.os.ServiceManager", classLoader)
-                    XposedHelpers.callStaticMethod(
-                        sm,
-                        "addService",
-                        "user.mifreeform",
-                        service,
-                        true
-                    )
-                    XposedBridge.log("Mi-freeform service has added.")
-                }
-            }
-        )
-    }
-
-    private fun hookDMS() {
-        val classLoader = Thread.currentThread().contextClassLoader
-        val dms = XposedHelpers.findClass("com.android.server.display.DisplayManagerService", classLoader)
-        XposedHelpers.findAndHookConstructor(
-            dms,
-            Context::class.java,
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam?) {
-                    val dmsObj = param!!.thisObject
-
-                    val mSyncRoot = XposedHelpers.getObjectField(dmsObj, "mSyncRoot")
-                    val mContext = XposedHelpers.getObjectField(dmsObj, "mContext")
-                    val mHandler = XposedHelpers.getObjectField(dmsObj, "mHandler")
-                    val mDisplayAdapterListener = XposedHelpers.getObjectField(dmsObj, "mDisplayAdapterListener")
-                    val mUiHandler = XposedHelpers.getObjectField(dmsObj, "mUiHandler")
-
-                    val overlayDisplayAdapter = XposedHelpers.findClass("com.android.server.display.OverlayDisplayAdapter", classLoader)
-
-                    val overlayDisplayAdapterConstructor = overlayDisplayAdapter.constructors[0]
-                    overlayDisplayAdapterConstructor.isAccessible = true
-                    val overlayDisplayAdapterObj = overlayDisplayAdapterConstructor.newInstance(
-                        mSyncRoot,
-                        mContext,
-                        mHandler,
-                        mDisplayAdapterListener,
-                        mUiHandler
-                    )
-                    hookOverlay(classLoader, overlayDisplayAdapterObj, mHandler as Handler, mUiHandler as Handler, mContext as Context)
-                }
-            }
-        )
-    }
-
-    private fun hookOverlay(
-        classLoader: ClassLoader?,
-        overlayDisplayAdapterObj: Any,
-        dmsHandler: Handler,
-        dmsUiHandler: Handler,
-        dmsContext: Context
-    ) {
-
-        val overlayDisplayWindow = XposedHelpers.findClass("com.android.server.display.OverlayDisplayWindow", classLoader)
-
+    /**
+     * 10
+     */
+    private fun hookASSOnQ(classLoader: ClassLoader) {
+        //val classLoader = Thread.currentThread().contextClassLoader
+        val ass = XposedHelpers.findClass("com.android.server.wm.ActivityStackSupervisor", classLoader)
+        val taskRecordClazz = XposedHelpers.findClass("com.android.server.wm.TaskRecord", classLoader)
+        val activityStackClazz = XposedHelpers.findClass("com.android.server.wm.ActivityStack", classLoader)
 
         XposedBridge.hookAllMethods(
-            overlayDisplayWindow,
-            "show",
+            ass,
+            "handleNonResizableTaskIfNeeded",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val mStackField = taskRecordClazz.getDeclaredField("mStack")
+                    mStackField.isAccessible = true
+                    val mStackObj = mStackField.get(param.args[0])
+                    val mDisplayIdField = activityStackClazz.getDeclaredField("mDisplayId")
+                    mDisplayIdField.isAccessible = true
+                    val mDisplayIdObj = mDisplayIdField.get(mStackObj)
+
+                    XLog.d("mDisplayId:$mDisplayIdObj param2:${param.args[2]}")
+                    if (param.args[2] as Int != mDisplayIdObj as Int) {
+                        param.args[2] = mDisplayIdObj
+                    }
+
+                    XLog.d("hook handleNonResizableTaskIfNeeded success")
+                }
+            }
+        )
+    }
+
+    private fun hookASSPreQ(classLoader: ClassLoader) {
+        //val classLoader = Thread.currentThread().contextClassLoader
+        val ass = XposedHelpers.findClass("com.android.server.am.ActivityStackSupervisor", classLoader)
+        XposedHelpers.findAndHookMethod(
+            ass,
+            "isCallerAllowedToLaunchOnDisplay",
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            ActivityInfo::class.java,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    param.result = true
+                    XLog.d("hook isCallerAllowedToLaunchOnDisplay success")
+                }
+            }
+        )
+    }
+
+    /**
+     * 10 11
+     */
+    private fun hookASS(classLoader: ClassLoader) {
+        //val classLoader = Thread.currentThread().contextClassLoader
+        val ass = XposedHelpers.findClass("com.android.server.wm.ActivityStackSupervisor", classLoader)
+        XposedHelpers.findAndHookMethod(
+            ass,
+            "isCallerAllowedToLaunchOnDisplay",
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            ActivityInfo::class.java,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    param.result = true
+                    XLog.d("hook isCallerAllowedToLaunchOnDisplay success")
+                }
+            }
+        )
+    }
+
+    /**
+     */
+    private fun hookATS(classLoader: ClassLoader) {
+        //val classLoader = Thread.currentThread().contextClassLoader
+        val ats = XposedHelpers.findClass("com.android.server.wm.ActivityTaskSupervisor", classLoader)
+        XposedHelpers.findAndHookMethod(
+            ats,
+            "isCallerAllowedToLaunchOnDisplay",
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            ActivityInfo::class.java,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    param.result = true
+                    XLog.d("hook isCallerAllowedToLaunchOnDisplay success")
+                }
+            }
+        )
+    }
+
+    /**
+     * 13
+     */
+    private fun hookATSOnT(classLoader: ClassLoader) {
+        //val classLoader = Thread.currentThread().contextClassLoader
+        val ats = XposedHelpers.findClass("com.android.server.wm.ActivityTaskSupervisor", classLoader)
+        val taskClazz = XposedHelpers.findClass("com.android.server.wm.Task", classLoader)
+        val taskDisplayAreaClazz = XposedHelpers.findClass("com.android.server.wm.TaskDisplayArea", classLoader)
+        val displayContentClazz = XposedHelpers.findClass("com.android.server.wm.DisplayContent", classLoader)
+
+        XposedBridge.hookAllMethods(
+            ats,
+            "handleNonResizableTaskIfNeeded",
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val mPrevDisplayIdField = taskClazz.getDeclaredField("mPrevDisplayId")
+                    mPrevDisplayIdField.isAccessible = true
+                    val mPrevDisplayIdObj = mPrevDisplayIdField.get(param.args[0])
+
+                    val mDisplayContentField = taskDisplayAreaClazz.getDeclaredField("mDisplayContent")
+                    mDisplayContentField.isAccessible = true
+                    val mDisplayContentObj = mDisplayContentField.get(param.args[2])
+                    val mDisplayIdField = displayContentClazz.getDeclaredField("mDisplayId")
+                    mDisplayIdField.isAccessible = true
+                    mDisplayIdField.set(mDisplayContentObj, mPrevDisplayIdObj)
+                    XLog.d("hook handleNonResizableTaskIfNeeded success")
+                }
+            }
+        )
+    }
+
+    /**
+     */
+    private fun hookDisplayRotation() {
+        val classLoader = Thread.currentThread().contextClassLoader
+        val displayRotationClazz = XposedHelpers.findClass("com.android.server.wm.DisplayRotation", classLoader)
+        XposedBridge.hookAllConstructors(
+            displayRotationClazz,
+            object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val isDefaultDisplay = XposedHelpers.getBooleanField(param.thisObject, "isDefaultDisplay")
+                    if (!isDefaultDisplay) {
+                        XposedHelpers.callMethod(param.thisObject, "freezeRotation", 0)
+                        XLog.d("freezeRotation success")
+                    }
+                }
+            }
+        )
+    }
+
+    /**
+     */
+    private fun hookATSHandleNonResizableTaskIfNeeded() {
+        val classLoader = Thread.currentThread().contextClassLoader
+        val ats = XposedHelpers.findClass("com.android.server.wm.ActivityTaskSupervisor", classLoader)
+        val taskClazz = XposedHelpers.findClass("com.android.server.wm.Task", classLoader)
+        val taskDisplayAreaClazz = XposedHelpers.findClass("com.android.server.wm.TaskDisplayArea", classLoader)
+        //val activityStackClazz = XposedHelpers.findClass("com.android.server.wm.ActivityStack", classLoader)
+        XposedHelpers.findAndHookMethod(
+            ats,
+            "handleNonResizableTaskIfNeeded",
+            taskClazz,
+            Int::class.javaPrimitiveType,
+            taskDisplayAreaClazz,
+            taskClazz,
+            Boolean::class.javaPrimitiveType,
+            object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val taskObj = param.args[0]
+                    val preferredTaskDisplayAreaObj = param.args[2]
+                    val preferredDisplayField = XposedHelpers.findField(taskDisplayAreaClazz, "mDisplayContent")
+                    val displayContentObj = XposedHelpers.callMethod(taskObj, "getDisplayContent")
+                    preferredDisplayField.set(preferredTaskDisplayAreaObj, displayContentObj)
+
+                    XLog.d("hook ATSHandleNonResizableTaskIfNeeded success")
+                }
+            }
+        )
+    }
+
+    private fun hookIMS() {
+        val classLoader = Thread.currentThread().contextClassLoader
+        val ims = XposedHelpers.findClass("com.android.server.input.InputManagerService", classLoader)
+
+        XposedBridge.hookAllMethods(
+            ims,
+            "injectInputEvent",
             object : XC_MethodReplacement() {
-                override fun replaceHookedMethod(param: MethodHookParam?): Any? {
-                    return null
-                }
-            }
-        )
+                override fun replaceHookedMethod(p0: MethodHookParam): Any {
 
-        hookGetDmsUiHandler(dmsUiHandler)
-        hookGetDmsContext(dmsContext)
-        hookAddOverlayDevice(classLoader, overlayDisplayAdapterObj)
-        hookInjectEvent(dmsUiHandler)
-        hookKillApp(dmsUiHandler)
-        hookDestroy(overlayDisplayAdapterObj)
-    }
-
-    private fun hookGetDmsUiHandler(dmsUiHandler: Handler) {
-        XposedHelpers.findAndHookMethod(
-            FreeFormHookWindow::class.java,
-            "getDmsUiHandler",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam?) {
-                    param!!.result = dmsUiHandler
-                }
-            }
-        )
-    }
-
-    private fun hookGetDmsContext(dmsContext: Context) {
-        XposedHelpers.findAndHookMethod(
-            FreeFormHookWindow::class.java,
-            "getDmsContext",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam?) {
-                    param!!.result = dmsContext
-                }
-            }
-        )
-    }
-
-    private var overDisplayHandleObj: Any? = null
-
-    private fun hookAddOverlayDevice(
-        classLoader: ClassLoader?,
-        overlayDisplayAdapterObj: Any
-    ) {
-        val overlayDisplayHandle = XposedHelpers.findClass("com.android.server.display.OverlayDisplayAdapter\$OverlayDisplayHandle", classLoader)
-        val overlayMode = XposedHelpers.findClass("com.android.server.display.OverlayDisplayAdapter\$OverlayMode", classLoader)
-
-        XposedHelpers.findAndHookMethod(
-            FreeFormHookWindow::class.java,
-            "addOverlayDevice",
-            SurfaceTexture::class.java,
-            Int::class.javaPrimitiveType,
-            String::class.java,
-            Int::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType,
-            object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam?) {
-
-                    val constructor = overlayMode.declaredConstructors[0]
-                    constructor.isAccessible = true
-                    val overlayModeObj = constructor.newInstance(
-                        param!!.args[3],
-                        param.args[4],
-                        param.args[5]
-                    )
-
-                    val modes = ArrayList<Any>()
-                    modes.add(overlayModeObj)
-
-                    val handleConstructor = overlayDisplayHandle.declaredConstructors[0]
-                    handleConstructor.isAccessible = true
-
-                    overDisplayHandleObj = when (android.os.Build.VERSION.SDK_INT) {
-                        29 -> hookOverlayHandleQ(handleConstructor, overlayDisplayAdapterObj, param.args[2], modes, param.args[1])
-                        30 -> hookOverlayHandleR(handleConstructor, overlayDisplayAdapterObj, param.args[2], modes, param.args[1], classLoader)
-                        else -> null
-                    }
-
-                    XposedHelpers.callMethod(
-                        overDisplayHandleObj,
-                        "onWindowCreated",
-                        param.args[0],
-                        120.0f,
-                        16666666L,
-                        2
+                    return XposedHelpers.callMethod(
+                        p0.thisObject,
+                        "injectInputEventInternal",
+                        p0.args[0],
+                        p0.args[1],
+                        0
                     )
                 }
             }
         )
-    }
 
-    private fun hookOverlayHandleQ(
-        handleConstructor: Constructor<*>,
-        overlayDisplayAdapterObj: Any,
-        name: Any,
-        modes: ArrayList<Any>,
-        number: Any
-    ): Any? {
-        return handleConstructor.newInstance(
-            overlayDisplayAdapterObj,
-            name,    //name
-            modes,
-            51,
-            false,
-            number   //number need to unique
-        )
-    }
-
-    private fun hookOverlayHandleR(
-        handleConstructor: Constructor<*>,
-        overlayDisplayAdapterObj: Any,
-        name: Any,
-        modes: ArrayList<Any>,
-        number: Any,
-        classLoader: ClassLoader?
-    ): Any? {
-        val overlayFlags = XposedHelpers.findClass("com.android.server.display.OverlayDisplayAdapter\$OverlayFlags", classLoader)
-        val flagsConstructor = overlayFlags.declaredConstructors[0]
-        flagsConstructor.isAccessible = true
-        val flagsObj = flagsConstructor.newInstance(false, false, false)
-        return handleConstructor.newInstance(
-            overlayDisplayAdapterObj,
-            name,    //name
-            modes,
-            51,
-            flagsObj,
-            number   //number need to unique
-        )
-    }
-
-    private fun hookInjectEvent(dmsUiHandler: Handler) {
-        XposedHelpers.findAndHookMethod(
-            FreeFormHookWindow::class.java,
-            "injectEvent",
-            InputEvent::class.java,
-            Int::class.javaPrimitiveType,
+        /*XposedBridge.hookAllMethods(
+            ims,
+            "createInputForwarder",
             object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam?) {
-                    dmsUiHandler.post {
-                        InputEventHookUtils.xposedInjectInputEvent(param!!.args[0] as InputEvent, param.args[1] as Int)
-                    }
+                @SuppressLint("SoonBlockedPrivateApi")
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val mContext = XposedHelpers.getObjectField(param.thisObject, "mContext") as Context
+                    val displayManager = mContext.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+                    val display = displayManager.getDisplay(param.args[0] as Int)
+                    val ownerUidField = Display::class.java.getDeclaredField("mOwnerUid")
+                    ownerUidField.isAccessible = true
+                    ownerUidField.set(display, Binder.getCallingUid())
                 }
             }
         )
-    }
 
-    private fun hookKillApp(dmsUiHandler: Handler) {
-        XposedHelpers.findAndHookMethod(
-            FreeFormHookWindow::class.java,
-            "killApp",
-            String::class.java,
-            object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam?) {
-                    dmsUiHandler.post {
-                        ShellHookUtils.execCommand("am force-stop ${param!!.args[0]}", false)
+        XposedBridge.hookAllMethods(
+            ims,
+            "injectInputEventInternal",
+            object : XC_MethodReplacement() {
+                override fun replaceHookedMethod(param: MethodHookParam): Any {
+                    val mPtr = XposedHelpers.getLongField(param.thisObject, "mPtr")
+
+                    val event = param.args[0] as InputEvent?
+                    val displayId = param.args[1] as Int
+                    val mode = param.args[2] as Int
+                    if (event == null) {
+                        throw IllegalArgumentException("event must not be null")
+                    }
+                    if (mode != INJECT_INPUT_EVENT_MODE_ASYNC &&
+                        mode != INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH &&
+                        mode != INJECT_INPUT_EVENT_MODE_WAIT_FOR_RESULT
+                    ) {
+                        throw IllegalArgumentException("mode is invalid")
+                    }
+                    val pid = Binder.getCallingPid()
+                    val uid = 0
+                    val ident = Binder.clearCallingIdentity()
+                    var result: Int = -1
+                    try {
+                        result = XposedHelpers.callMethod(
+                            param.thisObject,
+                            "nativeInjectInputEvent",
+                            mPtr,
+                            event,
+                            displayId,
+                            pid,
+                            uid,
+                            mode,
+                            INJECTION_TIMEOUT_MILLIS,
+                            FLAG_DISABLE_KEY_REPEAT
+                        ) as Int
+                    } finally {
+                        Binder.restoreCallingIdentity(ident)
+                    }
+                    when(result) {
+                        INPUT_EVENT_INJECTION_PERMISSION_DENIED -> {
+                            XLog.d("Input event injection from pid $pid permission denied.")
+                            throw SecurityException("Injecting to another application requires INJECT_EVENTS permission")
+                        }
+                        INPUT_EVENT_INJECTION_SUCCEEDED -> {
+                            return true
+                        }
+                        INPUT_EVENT_INJECTION_TIMED_OUT -> {
+                            XLog.d("Input event injection from pid $pid timed out.")
+                            return false
+                        }
+                        else -> {
+                            XLog.d("Input event injection from pid $pid failed.")
+                            return false
+                        }
                     }
                 }
             }
-        )
+        )*/
     }
 
-    private fun hookDestroy(
-        overlayDisplayAdapterObj: Any
-    ) {
-        XposedHelpers.findAndHookMethod(
-            FreeFormHookWindow::class.java,
-            "destroy",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam?) {
-                    if (null != overDisplayHandleObj) {
-                        XposedHelpers.callMethod(
-                            overDisplayHandleObj,
-                            "onWindowDestroyed"
-                        )
+    override fun handleLoadPackage(p0: XC_LoadPackage.LoadPackageParam) {
+        if (p0.packageName == "android") {
+            val classLoader = p0.classLoader
 
-                        (XposedHelpers.getObjectField(overlayDisplayAdapterObj, "mOverlays") as ArrayList<*>).remove(overDisplayHandleObj)
-                        overDisplayHandleObj = null
-                        //FreeFormHookWindow
-                        param!!.thisObject = null
-                    }
+            when (Build.VERSION.SDK_INT) {
+                Build.VERSION_CODES.S, Build.VERSION_CODES.S_V2, 33 -> {
+                    XLog.d("hook on Android 12 12L 13")
+                    hookATS(classLoader)
+                }
+                Build.VERSION_CODES.R -> {
+                    XLog.d("hook on Android 11")
+                    hookASS(classLoader)
+                }
+                Build.VERSION_CODES.Q -> {
+                    XLog.d("hook on Android 10")
+                    hookASS(classLoader)
+                }
+                Build.VERSION_CODES.P, Build.VERSION_CODES.O_MR1, Build.VERSION_CODES.O -> {
+                    XLog.d("hook on Android 9 8.1 8")
+                    hookASSPreQ(classLoader)
                 }
             }
-        )
+        }
+    }
+
+    companion object {
+        private const val INJECT_INPUT_EVENT_MODE_ASYNC = 0
+        private const val INJECT_INPUT_EVENT_MODE_WAIT_FOR_RESULT = 1
+        private const val INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH = 2
+        private const val INJECTION_TIMEOUT_MILLIS = 30 * 1000
+        private const val FLAG_DISABLE_KEY_REPEAT = 0x08000000
+        private const val INPUT_EVENT_INJECTION_SUCCEEDED = 0
+        private const val INPUT_EVENT_INJECTION_PERMISSION_DENIED = 1
+        private const val INPUT_EVENT_INJECTION_FAILED = 2
+        private const val INPUT_EVENT_INJECTION_TIMED_OUT = 3
+    }
+
+    override fun initZygote(param: IXposedHookZygoteInit.StartupParam) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val activityThread =
+                Class.forName("android.app.ActivityThread")
+            XposedBridge.hookAllMethods(activityThread, "systemMain", object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    hookIMS()
+                }
+            })
+        }
     }
 }

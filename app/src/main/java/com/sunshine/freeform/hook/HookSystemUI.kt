@@ -1,5 +1,6 @@
 package com.sunshine.freeform.hook
 
+import android.os.Build
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
@@ -13,7 +14,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage
 class HookSystemUI : IXposedHookLoadPackage {
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam?) {
 
-        if (android.os.Build.VERSION.SDK_INT >= 30 && lpparam?.packageName == "com.android.systemui") {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && lpparam?.packageName == "com.android.systemui") {
             val clazz = XposedHelpers.findClass("com.android.systemui.wm.DisplayLayout", lpparam.classLoader)
             var lastObj: Any? = null
             XposedBridge.hookAllMethods(clazz, "set", object : XC_MethodHook() {
