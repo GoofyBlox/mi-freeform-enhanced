@@ -1041,7 +1041,7 @@ class FreeformView(
                         moveToFirst()
                     }
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     touchId = -1
                 }
             }
@@ -1101,7 +1101,7 @@ class FreeformView(
                         moveToFirst()
                     }
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     touchId = -1
                     //handleTouch2(event)
                 }
