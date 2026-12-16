@@ -9,7 +9,7 @@
     <ImageView
         android:id="@+id/imageView_logo"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="110dp"
         android:layout_gravity="center"
         app:srcCompat="@mipmap/ic_launcher_round" />
 </LinearLayout>

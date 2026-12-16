@@ -1,6 +1,10 @@
-# Mi-FreeForm Enhanced
+# Mi-FreeForm Enhanced 3.0.0
 
 English edition of [Mi-Freeform v2.5.18](https://github.com/sunshine0523/Mi-Freeform/tree/v2.5.18), based on Mi-FreeForm by sunshine0523. Open apps in floating windows from the sidebar, notifications or a Quick Settings tile. Requires Android 8.1 or newer and Shizuku or Sui.
+
+## Setup
+
+Install `com.goofyz.freeform` alongside the original app. Start Shizuku and grant access to the new package. Enable the sidebar service in the app. Under Settings → Appearance, select a theme and adjust opacity and corner radius for newly opened windows.
 
 ## Build and download
 

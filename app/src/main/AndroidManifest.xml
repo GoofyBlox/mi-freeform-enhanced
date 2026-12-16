@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.sunshine.freeform">
+    package="com.goofyz.freeform">
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECEIVE_USER_PRESENT" />
@@ -125,7 +123,7 @@
         <!-- android:enabled="true" -->
         <!-- android:exported="true"> -->
         <!-- <intent-filter> -->
-        <!-- <action android:name="com.sunshine.freeform.start_freeform" /> -->
+        <!-- <action android:name="com.goofyz.freeform.start_freeform" /> -->
         <!-- </intent-filter> -->
         <!-- </receiver> -->
         <meta-data
@@ -139,20 +137,7 @@
             android:value="53" />
         <meta-data
             android:name="xposedscope"
-            android:resource="@array/xposedscope" /> <!-- bugly -->
-        
-        <meta-data
-            android:name="BUGLY_APPID"
-            android:value="9dd3bdbd10" /> 
-        <meta-data
-            android:name="BUGLY_APP_VERSION"
-            android:value="2.5.18" /> 
-        <meta-data
-            android:name="BUGLY_APP_CHANNEL"
-            android:value="normal" /> 
-        <meta-data
-            android:name="BUGLY_ENABLE_DEBUG"
-            android:value="true" />
+            android:resource="@array/xposedscope" />
     </application>
 
 </manifest>
