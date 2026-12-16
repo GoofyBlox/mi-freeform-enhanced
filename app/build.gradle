@@ -9,12 +9,12 @@ android {
     compileSdk 32
 
     defaultConfig {
-        applicationId "com.sunshine.freeform"
+        applicationId "com.goofyz.freeform"
         resConfigs "en"
         minSdk 27
         targetSdk 32
-        versionCode 2518
-        versionName "2.5.18"
+        versionCode 3000
+        versionName "3.0.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -88,7 +88,6 @@ dependencies {
 
     implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:4.3'
 
-    implementation 'com.tencent.bugly:crashreport:latest.release'
 
 }
 

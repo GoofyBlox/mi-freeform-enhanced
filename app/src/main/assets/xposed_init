@@ -1,4 +1,4 @@
-com.sunshine.freeform.hook.HookFramework
-com.sunshine.freeform.hook.HookSystemUI
-com.sunshine.freeform.hook.HookMyself
-com.sunshine.freeform.hook.HookLauncher
+com.goofyz.freeform.hook.HookFramework
+com.goofyz.freeform.hook.HookSystemUI
+com.goofyz.freeform.hook.HookMyself
+com.goofyz.freeform.hook.HookLauncher

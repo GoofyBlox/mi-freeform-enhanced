@@ -2,6 +2,15 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <PreferenceCategory android:title="@string/appearance_title" app:iconSpaceReserved="false">
+        <ListPreference android:key="appearance" android:title="@string/theme_title"
+            android:entries="@array/theme_options" android:entryValues="@array/theme_keys"
+            android:defaultValue="system" app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
+        <SeekBarPreference android:key="window_radius" android:title="@string/radius_title"
+            android:max="36" app:defaultValue="16" app:showSeekBarValue="true" app:iconSpaceReserved="false" />
+        <SeekBarPreference android:key="window_opacity" android:title="@string/opacity_title"
+            app:min="50" android:max="100" app:defaultValue="100" app:showSeekBarValue="true" app:iconSpaceReserved="false" />
+    </PreferenceCategory>
     <PreferenceCategory
         android:title="@string/category_base"
         app:iconSpaceReserved="false">
@@ -10,7 +19,7 @@
             android:title="@string/switch_hide_recent"
             android:summary="@string/switch_hide_recent_summary"
             app:iconSpaceReserved="false"/>
-        <com.sunshine.freeform.ui.view.IntegerSimpleMenuPreference
+        <com.goofyz.freeform.ui.view.IntegerSimpleMenuPreference
             app:entries="@array/service_type"
             app:entryValues="@array/service_type_value"
             android:key="service_type"
@@ -94,7 +103,7 @@
             android:summary="@string/switch_floating_summary"
             app:iconSpaceReserved="false"/>
 
-        <com.sunshine.freeform.ui.view.IntegerSimpleMenuPreference
+        <com.goofyz.freeform.ui.view.IntegerSimpleMenuPreference
             app:entries="@array/floating_show_position"
             app:entryValues="@array/floating_show_position_value"
             android:key="floating_position_x"

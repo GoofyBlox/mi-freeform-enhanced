@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mi-Freeform</string>
+    <string name="app_name">Mi-FreeForm Enhanced</string>
     <string name="warn">Warn</string>
     <string name="done">Done</string>
     <string name="cancel">Cancel</string>
     <string name="xposed_description">An Xposed module that lets apps run in freeform mode</string>
     <string name="mi_freeform_not_support">Mi-Freeform only supports Android 10 and above</string>
     <string name="privacy_title">Privacy Policy</string>
-    <string name="privacy_message">Developer: KindBrave\nEffective August 31, 2022 | Policy version 1\n\nPlease read this policy before using Mi-Freeform. If you disagree or have unresolved questions, do not use the app. Mi-Freeform itself does not collect, store or upload user information. The Bugly SDK may collect information as described below.\n\nAccessibility keeps the sidebar available. It is not used to monitor you or your system. Optional notification access adds an option to open notifications in floating windows. Notification content is read but not analyzed, stored or uploaded.\n\nTencent Bugly is used only for crash reporting. It collects device details including Android version and CPU architecture and uses internet access to upload crash logs. See the Bugly SDK privacy policy: https://privacy.qq.com/document/preview/fc748b3d96224fdb825ea79e132c1a56</string>
+    <string name="privacy_message">Accessibility keeps the sidebar available. Optional notification access lets you open notifications in floating windows. Preferences and app selections are stored locally. This edition does not include Bugly crash reporting. External links open in other apps and are subject to their privacy policies.</string>
     <string name="reject">Reject</string>
     <string name="agree">Agree</string>
     <string name="lorem_ipsum">" "</string>
@@ -162,4 +162,12 @@
     <string name="auto_scale_summary">Freeform can be zoomed in according to the free ratio</string>
     <string name="floating_alpha_title">Sidebar Transparency</string>
     <string name="recent_open_by_freeform">Open by Mi-Freeform</string>
+    <string name="edition">GOOFYZ  /  REMASTERED  3.0</string>
+    <string name="dashboard">Window controls</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="theme_title">App theme</string>
+    <string name="radius_title">New window corner radius (dp)</string>
+    <string name="opacity_title">New window opacity (%)</string>
+    <string-array name="theme_options"><item>Follow system</item><item>Light</item><item>Dark</item></string-array>
+    <string-array name="theme_keys"><item>system</item><item>light</item><item>dark</item></string-array>
 </resources>

@@ -6,6 +6,6 @@
     </style>
 
     <style name="FreeForm.CardViewStyle" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardCornerRadius">@dimen/card_corner_radius</item>
+        <item name="cardCornerRadius">24dp</item>
     </style>
 </resources>
