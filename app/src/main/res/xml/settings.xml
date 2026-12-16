@@ -11,6 +11,19 @@
         <SeekBarPreference android:key="window_opacity" android:title="@string/opacity_title"
             app:min="50" android:max="100" app:defaultValue="100" app:showSeekBarValue="true" app:iconSpaceReserved="false" />
     </PreferenceCategory>
+    <PreferenceCategory android:title="@string/grip_title" app:iconSpaceReserved="false">
+        <SeekBarPreference android:key="grip_idle" android:title="@string/grip_idle"
+            app:min="1" android:max="10" app:defaultValue="3" app:showSeekBarValue="true" app:iconSpaceReserved="false" />
+        <SeekBarPreference android:key="grip_held" android:title="@string/grip_held"
+            app:min="1" android:max="10" app:defaultValue="8" app:showSeekBarValue="true" app:iconSpaceReserved="false" />
+        <SeekBarPreference android:key="grip_speed" android:title="@string/grip_speed"
+            app:min="50" android:max="150" app:defaultValue="100" app:seekBarIncrement="5"
+            app:showSeekBarValue="true" app:iconSpaceReserved="false" />
+        <SwitchPreference android:key="grip_fade" android:title="@string/grip_fade"
+            android:defaultValue="true" app:iconSpaceReserved="false" />
+        <SwitchPreference android:key="grip_haptic" android:title="@string/grip_haptic"
+            android:defaultValue="false" app:iconSpaceReserved="false" />
+    </PreferenceCategory>
     <PreferenceCategory
         android:title="@string/category_base"
         app:iconSpaceReserved="false">

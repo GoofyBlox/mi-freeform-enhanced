@@ -27,6 +27,8 @@ An enhanced version of Mi-Freeform for Android.
 
 **Tip:** Drag either purple grip to resize a window, or tap it to switch between compact and large sizes.
 
+Under **Settings → Resize grip**, adjust idle and held opacity, resize sensitivity, fading and vibration.
+
 ## Build
 
 With JDK 11, Android SDK 32, and Build Tools 30.0.3 installed, run:

@@ -1,3 +1,7 @@
+# 3.1.2
+
+- Slim sidebar-colored resize grip with adjustable opacity, sensitivity, fade and haptic feedback.
+
 # 3.1.1
 
 - Hold and drag the single bottom-right corner handle to resize. Tapping no longer changes size.

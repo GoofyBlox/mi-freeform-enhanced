@@ -1214,6 +1214,7 @@ class FreeformView(
         private var originX = 0
         private var originY = 0
         private var dragging = false
+        private var sensitivity = 1f
         private val slop by lazy { android.view.ViewConfiguration.get(context).scaledTouchSlop }
 
         @SuppressLint("ClickableViewAccessibility")
@@ -1232,6 +1233,7 @@ class FreeformView(
                 originX = windowLayoutParams.x
                 originY = windowLayoutParams.y
                 dragging = false
+                sensitivity = viewModel.getIntSp("grip_speed", 100).coerceIn(50, 150) / 100f
                 v.isPressed = true
                 return true
             }
@@ -1250,7 +1252,8 @@ class FreeformView(
                     if (!dragging && max(abs(dx), abs(dy)) < slop) return true
                     dragging = true
                     val size = WindowSize.resize(initialWidth, initialHeight, maxW, maxH,
-                        if (portrait) dx else dy, if (portrait) dy else dx, config.autoScale)
+                        (if (portrait) dx else dy) * sensitivity,
+                        (if (portrait) dy else dx) * sensitivity, config.autoScale)
                     // Overlay offsets are center-based. Keep the top-left corner stationary.
                     val dw = size.width - initialWidth
                     val dh = size.height - initialHeight
