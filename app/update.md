@@ -1,3 +1,9 @@
+# 3.1.0
+
+- Added visible resize grips, single-axis resizing and tap-to-toggle sizes.
+- Updated touch mapping, resize bounds and gesture cancellation.
+- Added resize tests and unsigned release builds.
+
 # 3.0.0
 
 - New package: com.goofyz.freeform.

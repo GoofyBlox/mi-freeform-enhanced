@@ -158,11 +158,11 @@
     <string name="freeform_dpi_dialog_title">Enter scale value</string>
     <string name="to_default">To default</string>
     <string name="recent_label">Running Freeform</string>
-    <string name="auto_scale_title">Auto Scale Freeform(Test)</string>
-    <string name="auto_scale_summary">Freeform can be zoomed in according to the free ratio</string>
+    <string name="auto_scale_title">Independent width and height</string>
+    <string name="auto_scale_summary">Drag a side grip to change the window shape. Turn off if an app restarts or draws incorrectly. Reopen the window to apply.</string>
     <string name="floating_alpha_title">Sidebar Transparency</string>
     <string name="recent_open_by_freeform">Open by Mi-Freeform</string>
-    <string name="edition">GOOFYZ  /  REMASTERED  3.0</string>
+    <string name="edition">GOOFYZ  /  REMASTERED  3.1</string>
     <string name="dashboard">Window controls</string>
     <string name="appearance_title">Appearance</string>
     <string name="theme_title">App theme</string>
@@ -170,4 +170,5 @@
     <string name="opacity_title">New window opacity (%)</string>
     <string-array name="theme_options"><item>Follow system</item><item>Light</item><item>Dark</item></string-array>
     <string-array name="theme_keys"><item>system</item><item>light</item><item>dark</item></string-array>
+    <string name="resize_help">Drag to resize or tap for compact and large sizes</string>
 </resources>
