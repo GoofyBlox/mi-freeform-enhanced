@@ -15,7 +15,7 @@ class FreeFormAppsEntity(
     val sortNum: Int,
     var packageName: String,
 
-    val userId: Int = 0
+    var userId: Int = 0
 ) {
     override fun toString(): String {
         return "FreeFormAppsEntity(sortNum=$sortNum, packageName='$packageName')"

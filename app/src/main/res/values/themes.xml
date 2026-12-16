@@ -1,8 +1,6 @@
-<resources>
-    <style name="Theme.FreeForm" parent="Theme.Material3.DayNight">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.MiFreeform" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/color_primary</item>
         <item name="colorPrimaryVariant">?colorPrimary</item>
         <item name="colorSecondary">?colorPrimary</item>
@@ -14,27 +12,34 @@
         
         <item name="colorPrimaryDark">?colorSurface</item>
         <item name="android:windowLightStatusBar">?isLightTheme</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <style name="Theme.FreeForm.ActionBarTheme" parent="Widget.Material3.ActionBar.Solid">
-        <item name="colorPrimary">@color/white</item>
-        <item name="android:textColor">@color/google_grey_900</item>
+    <style name="Theme.MiFreeform" parent="Base.Theme.MiFreeform" />
+
+    <style name="FreeForm.ButtonStyle" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textSize">@dimen/button_text_size</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textAllCaps">false</item>
     </style>
 
-    <style name="Theme.FreeForm.FloatingViewTheme" parent="Theme.Material3.DayNight">
-        <item name="android:windowBackground">@color/transparent</item>
-        <item name="android:windowCloseOnTouchOutside">true</item>
-        <item name="android:backgroundDimEnabled">false</item>
-<!--        <item name="android:windowAnimationStyle">@style/fade</item>-->
-
-        <item name="colorPrimaryDark">@color/transparent</item>
-        <item name="android:windowLightStatusBar">?isLightTheme</item>
-    </style>
-
-    <style name="fade" parent="@android:style/Animation.Activity">
-        <item name="android:activityOpenEnterAnimation">@anim/fade_in</item>
-        <item name="android:activityOpenExitAnimation">@anim/fade_out</item>
-        <item name="android:activityCloseEnterAnimation">@anim/fade_in</item>
-        <item name="android:activityCloseExitAnimation">@anim/fade_out</item>
+    
+    <style name="ActivityDialogTheme" parent="Theme.AppCompat.Light.Dialog">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:fitsSystemWindows">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowMinWidthMinor">100%</item>
+        <item name="android:windowMinWidthMajor">100%</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowFrame">@null</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="titleEnabled">false</item>
+        <item name="showTitle">false</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
     </style>
 </resources>

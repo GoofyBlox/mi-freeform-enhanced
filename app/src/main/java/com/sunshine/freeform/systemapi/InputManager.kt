@@ -14,6 +14,7 @@ import java.lang.reflect.Method
 class InputManager(private val manager: IInterface) {
 
     private var injectInputEventMethod: Method? = null
+    private var setDisplayIdMethod: Method? = null
 
     private fun getInjectInputEventMethod(): Method? {
         try {
@@ -25,58 +26,51 @@ class InputManager(private val manager: IInterface) {
                 )
             }
         }catch (e: Exception) {
-            println("getInjectInputEventMethod $e")
+            e.printStackTrace()
         }
         return injectInputEventMethod
     }
 
-    fun injectInputEvent(inputEvent: InputEvent?, mode: Int): Boolean {
+    fun injectInputEvent(inputEvent: InputEvent, displayId: Int): Boolean {
+        setDisplayId(inputEvent, displayId)
         return try {
             val method = getInjectInputEventMethod()
-            method!!.invoke(manager, inputEvent, mode) as Boolean
+            method!!.invoke(manager, inputEvent, 0) as Boolean
         } catch (e: InvocationTargetException) {
-            println("injectInputEvent $e")
-            val t = e.targetException
-            t.printStackTrace()
+            e.printStackTrace()
             false
         } catch (e: IllegalAccessException) {
-            println("injectInputEvent $e")
+            e.printStackTrace()
             false
         } catch (e: NoSuchMethodException) {
-            println("injectInputEvent $e")
+            e.printStackTrace()
             false
         }
     }
 
-    companion object {
-        const val TAG = "InputManager"
-
-        private var setDisplayIdMethod: Method? = null
-
-        /**
-         */
-        private fun getSetDisplayIdMethod(): Method? {
-            if (setDisplayIdMethod == null) {
-                setDisplayIdMethod = InputEvent::class.java.getMethod(
-                    "setDisplayId",
-                    Int::class.javaPrimitiveType
-                )
-            }
-            return setDisplayIdMethod
+    /**
+     */
+    private fun getSetDisplayIdMethod(): Method? {
+        if (setDisplayIdMethod == null) {
+            setDisplayIdMethod = InputEvent::class.java.getMethod(
+                "setDisplayId",
+                Int::class.javaPrimitiveType
+            )
         }
+        return setDisplayIdMethod
+    }
 
-        /**
-         */
-        fun setDisplayId(inputEvent: InputEvent, displayId: Int): Boolean {
-            return try {
-                val method =
-                    getSetDisplayIdMethod()
-                method?.invoke(inputEvent, displayId)
-                true
-            }catch (e: Exception) {
-                println("InputManager setDisplayId $e")
-                false
-            }
+    /**
+     */
+    private fun setDisplayId(inputEvent: InputEvent, displayId: Int): Boolean {
+        return try {
+            val method =
+                getSetDisplayIdMethod()
+            method?.invoke(inputEvent, displayId)
+            true
+        }catch (e: Exception) {
+            e.printStackTrace()
+            false
         }
     }
 }

@@ -3,6 +3,7 @@ package com.sunshine.freeform.room
 import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 /**
  * @author sunshine
@@ -19,6 +20,9 @@ interface NotificationAppsDao {
 
     @Query("SELECT * FROM NotificationAppsEntity")
     fun getAll() : LiveData<List<NotificationAppsEntity>?>
+
+    @Query("SELECT * FROM NotificationAppsEntity")
+    fun getAllByFlow() : Flow<List<NotificationAppsEntity>?>
 
     @Query("DELETE FROM NotificationAppsEntity")
     fun deleteAll()

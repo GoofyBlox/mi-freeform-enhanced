@@ -68,8 +68,12 @@ class DatabaseRepository(context: Context) {
         notificationAppsDao.delete(packageName, userId)
     }
 
-    fun getAllNotification() : LiveData<List<NotificationAppsEntity>?> {
+    fun getAllNotification(): LiveData<List<NotificationAppsEntity>?> {
         return notificationAppsDao.getAll()
+    }
+
+    fun getAllNotificationByFlow(): Flow<List<NotificationAppsEntity>?> {
+        return notificationAppsDao.getAllByFlow()
     }
 
     fun deleteAllNotification() {

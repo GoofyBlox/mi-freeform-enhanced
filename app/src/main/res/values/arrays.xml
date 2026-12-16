@@ -1,16 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="xposedscope">
-        <item>com.android.systemui</item>
         <item>android</item>
+        <item>com.android.systemui</item>
+        <item>com.motorola.launcher3</item>
+        <item>com.android.launcher3</item>
+        <item>com.google.android.apps.nexuslauncher</item>
     </string-array>
-    
-    <string-array name="control_mode_values">
+
+    <string-array name="floating_show_position">
+        <item>Left side of screen</item>
+        <item>Right side of screen</item>
+    </string-array>
+
+    <integer-array name="floating_show_position_value">
+        <item>-1</item>
+        <item>1</item>
+    </integer-array>
+
+    <string-array name="service_type">
+        <item>Accessibility service</item>
+        <item>Foreground service</item>
+    </string-array>
+
+    <integer-array name="service_type_value">
         <item>0</item>
         <item>1</item>
-        <item>2</item>
-        <item>3</item>
-    </string-array>
+    </integer-array>
 
     <array name="waveSideBarLetters">
         <item>A</item>

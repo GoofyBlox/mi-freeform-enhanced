@@ -20,17 +20,14 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-
 -keep class com.sunshine.freeform.bean.MotionEventBean {*;}
--keep class com.sunshine.freeform.bean.KeyEventBean {*;}
-
 -keep class com.sunshine.freeform.hook.HookFramework {*;}
+-keep class com.sunshine.freeform.hook.HookMyself {*;}
 -keep class com.sunshine.freeform.hook.HookSystemUI {*;}
--keep class com.sunshine.freeform.utils.HookStartActivity {*;}
--keep class com.sunshine.freeform.utils.HookTest {*;}
--keep class com.sunshine.freeform.utils.HookFun {*;}
--keep class com.sunshine.freeform.hook.HookLauncher {*;}
+-keep class com.sunshine.freeform.hook.utils.HookShellUtils {*;}
 -keep class com.sunshine.freeform.hook.**{*;}
 
-
 -keep class * implements android.os.IInterface {*;}
+
+-dontwarn com.tencent.bugly.**
+-keep public class com.tencent.bugly.**{*;}
