@@ -171,4 +171,10 @@
     <string-array name="theme_options"><item>Follow system</item><item>Light</item><item>Dark</item></string-array>
     <string-array name="theme_keys"><item>system</item><item>light</item><item>dark</item></string-array>
     <string name="resize_help">Hold and drag the bottom-right L-shaped handle to resize</string>
+    <string name="grip_title">Resize grip</string>
+    <string name="grip_idle">Idle opacity (1–10)</string>
+    <string name="grip_held">Opacity while held (1–10)</string>
+    <string name="grip_speed">Resize sensitivity (%)</string>
+    <string name="grip_fade">Fade between opacity levels</string>
+    <string name="grip_haptic">Vibrate when grabbed</string>
 </resources>
