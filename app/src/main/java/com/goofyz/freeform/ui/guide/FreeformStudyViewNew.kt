@@ -276,8 +276,7 @@ class FreeformStudyViewNew(
         canToFullScreen = false
         canScale = true
 
-        binding.leftScale.setBackgroundColor(context.resources.getColor(R.color.warn_color))
-        binding.rightScale.setBackgroundColor(context.resources.getColor(R.color.warn_color))
+        binding.rightScale.visibility = View.VISIBLE
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -332,11 +331,11 @@ class FreeformStudyViewNew(
     @SuppressLint("ClickableViewAccessibility")
     private fun initView() {
         binding = ViewFreeformBinding.bind(LayoutInflater.from(context).inflate(R.layout.view_freeform, null, false))
+        binding.rightScale.visibility = View.INVISIBLE
 
         binding.bottomBar.leftView.setOnTouchListener(this)
         binding.bottomBar.middleView.setOnTouchListener(this)
         binding.bottomBar.rightView.setOnTouchListener(this)
-        binding.leftScale.setOnTouchListener(this)
         binding.rightScale.setOnTouchListener(this)
         binding.textureView.setOnTouchListener(this)
         binding.textureView.alpha = 0f
@@ -754,7 +753,7 @@ class FreeformStudyViewNew(
                 if (touchId == R.id.rightView) rightGestureDetector.onTouchEvent(event)
             }
 
-            R.id.leftScale, R.id.rightScale -> {
+            R.id.rightScale -> {
                 beforeScaleHeight = freeformHeight
             }
         }
@@ -785,15 +784,6 @@ class FreeformStudyViewNew(
                     middleGestureDetector.onTouchEvent(event)
                 }
             }
-            R.id.leftScale -> {
-                if (touchId == R.id.leftScale && canScale) {
-                    val dx = event.rawX - lastX
-                    val dy = event.rawY - lastY
-                    handleScaleLeft(dx, dy)
-                    lastX = event.rawX
-                    lastY = event.rawY
-                }
-            }
             R.id.rightScale -> {
                 if (touchId == R.id.rightScale && canScale) {
                     val dx = event.rawX - lastX
@@ -822,7 +812,7 @@ class FreeformStudyViewNew(
             R.id.rightView -> {
                 if (touchId == R.id.rightView) rightGestureDetector.onTouchEvent(event)
             }
-            R.id.leftScale, R.id.rightScale -> {
+            R.id.rightScale -> {
                 notifyWindowScale()
             }
         }
@@ -1037,7 +1027,6 @@ class FreeformStudyViewNew(
         binding.bottomBar.root.visibility = View.GONE
 
 
-        binding.leftScale.setOnTouchListener(null)
         binding.rightScale.setOnTouchListener(null)
 
         binding.textureView.setOnTouchListener { _, event ->
@@ -1046,7 +1035,6 @@ class FreeformStudyViewNew(
 
                 binding.textureView.setOnTouchListener(this)
                 binding.textureView.setOnTouchListener(this)
-                binding.leftScale.setOnTouchListener(this)
                 binding.rightScale.setOnTouchListener(this)
 
                 if (virtualDisplayRotation == VIRTUAL_DISPLAY_ROTATION_PORTRAIT) {

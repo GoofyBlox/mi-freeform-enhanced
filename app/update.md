@@ -1,3 +1,7 @@
+# 3.1.1
+
+- Hold and drag the single bottom-right corner handle to resize. Tapping no longer changes size.
+
 # 3.1.0
 
 - Added visible resize grips, single-axis resizing and tap-to-toggle sizes.

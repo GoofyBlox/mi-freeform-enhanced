@@ -13,8 +13,8 @@ android {
         resConfigs "en"
         minSdk 27
         targetSdk 32
-        versionCode 3100
-        versionName "3.1.0"
+        versionCode 3101
+        versionName "3.1.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 

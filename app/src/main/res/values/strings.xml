@@ -104,7 +104,7 @@
     <string name="guide_close">Awesome! Want to close the freeform? Click on the indicated button</string>
     <string name="guide_to_full">Really not bad! So if the freeform is full-screened? Try pressing and holding the button</string>
     <string name="guide_to_back_stage">Clever! Don\'t want to terminate the freeform program, and don\'t want it to be displayed on the screen? Try to hang in the background and long press the right button to achieve</string>
-    <string name="guide_scale">Resume background apps from the top of the app picker. To resize a window, drag either lower grip. Tap a grip to switch between compact and large sizes.</string>
+    <string name="guide_scale">Resume background apps from the top of the app picker. To resize a window, hold and drag the L-shaped handle at the bottom right.</string>
     <string name="guide_success">Congratulations, you have understood the basic operation of the Mi-Freeform. Now, you can close the demo window by clicking the close button</string>
     <string name="no_step_done">Please complete all instructions</string>
     <string name="have_done">Done</string>
@@ -159,7 +159,7 @@
     <string name="to_default">To default</string>
     <string name="recent_label">Running Freeform</string>
     <string name="auto_scale_title">Independent width and height</string>
-    <string name="auto_scale_summary">Drag a side grip to change the window shape. Turn off if an app restarts or draws incorrectly. Reopen the window to apply.</string>
+    <string name="auto_scale_summary">Drag the bottom-right handle to change the window shape. Turn off if an app restarts or draws incorrectly. Reopen the window to apply.</string>
     <string name="floating_alpha_title">Sidebar Transparency</string>
     <string name="recent_open_by_freeform">Open by Mi-Freeform</string>
     <string name="edition">GOOFYZ  /  REMASTERED  3.1</string>
@@ -170,5 +170,5 @@
     <string name="opacity_title">New window opacity (%)</string>
     <string-array name="theme_options"><item>Follow system</item><item>Light</item><item>Dark</item></string-array>
     <string-array name="theme_keys"><item>system</item><item>light</item><item>dark</item></string-array>
-    <string name="resize_help">Drag to resize or tap for compact and large sizes</string>
+    <string name="resize_help">Hold and drag the bottom-right L-shaped handle to resize</string>
 </resources>

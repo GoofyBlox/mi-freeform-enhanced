@@ -68,21 +68,12 @@
     </androidx.cardview.widget.CardView>
 
     <View
-        android:id="@+id/leftScale"
-        android:layout_width="@dimen/scale_view_size"
-        android:layout_height="64dp"
-        android:background="@drawable/resize_handle"
-        android:contentDescription="@string/resize_help"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <View
         android:id="@+id/rightScale"
-        android:layout_width="@dimen/scale_view_size"
-        android:layout_height="64dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="@drawable/resize_handle"
         android:contentDescription="@string/resize_help"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintRight_toRightOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
